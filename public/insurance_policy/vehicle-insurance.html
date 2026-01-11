@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vehicle Insurance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+  <div id="buyModal" class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl relative max-h-screen overflow-y-auto transition-all duration-300">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-red-600 text-2xl font-bold">&times;</button>
+      <div class="p-8">
+        <h2 class="text-2xl font-bold text-indigo-700 mb-6">Vehicle Insurance Enrollment</h2>
+        <form id="multiStepForm" class="space-y-8">
+          <!-- Step 1 -->
+          <div class="step" id="step1">
+            <input id="email" type="email" placeholder="Email Address" required class="w-full mb-6 border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <input type="text" id="ownerName" placeholder="Owner Full Name" required class="w-full mb-4 border border-gray-300 rounded px-4 py-2" />
+            <input type="text" id="vehicleNumber" placeholder="Vehicle Registration Number" required class="w-full mb-4 border border-gray-300 rounded px-4 py-2" />
+            <input type="text" id="vehicleModel" placeholder="Vehicle Model" required class="w-full mb-4 border border-gray-300 rounded px-4 py-2" />
+            <input type="number" id="vehicleYear" placeholder="Manufacturing Year" required class="w-full mb-6 border border-gray-300 rounded px-4 py-2" />
+            <div class="flex justify-end">
+              <button type="button" onclick="nextStep()" class="bg-indigo-600 text-white font-medium px-6 py-2 rounded-xl hover:bg-indigo-700 transition">Next →</button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step hidden" id="step2">
+            <p class="mb-3 font-semibold text-gray-800">Select an Insurance Plan</p>
+            <select id="planSelect" required class="w-full mb-6 border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">Choose Plan</option>
+              <option value="third-party">Third-Party - ₹299/month</option>
+              <option value="comprehensive">Comprehensive - ₹499/month</option>
+              <option value="zero-dep">Zero Depreciation - ₹699/month</option>
+            </select>
+            <div class="flex justify-between items-center">
+              <button type="button" onclick="prevStep()" class="text-gray-700 hover:text-indigo-600 transition">← Back</button>
+              <button type="button" onclick="nextStep()" class="bg-indigo-600 text-white font-medium px-6 py-2 rounded-xl hover:bg-indigo-700 transition">Next →</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step hidden" id="step3">
+            <p class="mb-4 font-semibold text-gray-800">Review Your Details</p>
+            <ul class="mb-6 text-sm text-gray-600 list-disc list-inside space-y-1">
+              <li>Owner Info: Name, Email</li>
+              <li>Vehicle Info: Model, Number, Year</li>
+              <li>Chosen Insurance Plan</li>
+            </ul>
+            <div class="flex justify-between items-center">
+              <button type="button" onclick="prevStep()" class="text-gray-700 hover:text-indigo-600 transition">← Back</button>
+              <button type="button" onclick="nextStep()" class="bg-indigo-600 text-white font-medium px-6 py-2 rounded-xl hover:bg-indigo-700 transition">Pay →</button>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step hidden" id="step4">
+            <p class="mb-4 font-semibold text-gray-800">Make Your Payment</p>
+            <div class="bg-gray-100 p-4 rounded-lg text-sm text-gray-700">Use UPI / Card / Net Banking to complete payment.</div>
+            <div class="flex justify-between items-center mt-6">
+              <button type="button" onclick="prevStep()" class="text-gray-700 hover:text-indigo-600 transition">← Back</button>
+              <button type="button" onclick="submitForm()" class="bg-green-600 text-white font-medium px-6 py-2 rounded-xl hover:bg-green-700 transition">Pay Now</button>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step hidden text-center" id="step5">
+            <h3 class="text-2xl font-bold text-green-600 mb-2">🎉 Payment Successful!</h3>
+            <p class="text-gray-700">Your vehicle insurance is now active.</p>
+            <button onclick="goToDashboard()" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 mt-4">Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script>
+let currentStep = 1;
+
+function showStep(step) {
+  document.querySelectorAll('.step').forEach((el, index) => {
+    el.classList.add('hidden');
+    if (index === step - 1) {
+      el.classList.remove('hidden');
+    }
+  });
+  currentStep = step;
+}
+
+function nextStep() {
+  if (currentStep === 1) {
+    const email = document.getElementById("email").value.trim();
+    const ownerName = document.getElementById("ownerName").value.trim();
+    const vehicleNumber = document.getElementById("vehicleNumber").value.trim();
+    const vehicleModel = document.getElementById("vehicleModel").value.trim();
+    const vehicleYear = document.getElementById("vehicleYear").value.trim();
+    if (!email || !ownerName || !vehicleNumber || !vehicleModel || !vehicleYear) {
+      alert("Please fill all the fields");
+      return;
+    }
+  }
+
+  if (currentStep === 2) {
+    const plan = document.getElementById("planSelect").value;
+    if (!plan) {
+      alert("Please select an insurance plan");
+      return;
+    }
+  }
+
+  if (currentStep < 5) {
+    showStep(currentStep + 1);
+  }
+}
+
+function prevStep() {
+  if (currentStep > 1) {
+    showStep(currentStep - 1);
+  }
+}
+
+function goToDashboard() {
+  window.location.href = "../policy.html";
+}
+
+function closeModal() {
+  document.getElementById("buyModal").classList.add("hidden");
+}
+
+// Auto open modal on load
+window.onload = () => {
+  showStep(1);
+  document.getElementById("buyModal").classList.remove("hidden");
+};
+
+async function submitForm() {
+  const ownerName = document.getElementById("ownerName").value.trim();
+  const vehicleNumber = document.getElementById("vehicleNumber").value.trim();
+  const vehicleModel = document.getElementById("vehicleModel").value.trim();
+  const vehicleYear = document.getElementById("vehicleYear").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const plan = document.getElementById("planSelect").value;
+
+  let planType = "", premiumAmount = "", vehicleType = "";
+  if (plan === "third-party") {
+    planType = "Third-Party";
+    premiumAmount = "₹299";
+  } else if (plan === "comprehensive") {
+    planType = "Comprehensive";
+    premiumAmount = "₹499";
+  } else if (plan === "zero-dep") {
+    planType = "Zero Depreciation";
+    premiumAmount = "₹699";
+  }
+
+  vehicleType = vehicleModel.toLowerCase().includes("suv") ? "SUV" : "Sedan";
+  const policyNumber = "VH" + Math.floor(Math.random() * 1000000000);
+
+  try {
+    const res = await fetch("/api/vehicle-insurance", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        ownerName,
+        vehicleNumber,
+        vehicleType,
+        planType,
+        premiumAmount,
+        email,
+        policyNumber,
+      }),
+    });
+
+    if (res.ok) {
+      showStep(5);
+    } else {
+      alert("❌ Submission failed. Please try again.");
+    }
+  } catch (err) {
+    console.error("❌ Error:", err);
+    alert("Something went wrong while submitting the form.");
+  }
+}
+
+
+function closeModal() {
+  document.getElementById("buyModal").classList.add("hidden");
+  document.getElementById("buyModal").classList.remove("flex");
+  currentStep = 1;
+  showStep(currentStep);
+  window.location.href = "../policy.html"; // ← correct relative path
+}
+
+</script>
+
+</body>
+</html>

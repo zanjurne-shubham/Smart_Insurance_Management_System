@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Home Insurance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+  <div id="homeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl relative max-h-screen overflow-y-auto transition-all duration-300">
+      <!-- Close (X) -->
+      <button onclick="goToDashboard()" class="absolute top-4 right-4 text-gray-500 hover:text-red-600 text-2xl font-bold">&times;</button>
+
+      <div class="p-8">
+        <h2 class="text-2xl font-bold text-indigo-700 mb-6">Home Insurance Enrollment</h2>
+
+        <form id="homeForm" class="space-y-8">
+          <!-- Step 1: Property & Contact -->
+          <div class="step" id="step1">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input id="fullName" type="text" placeholder="Homeowner Full Name" class="border rounded px-4 py-2" required>
+              <input id="email" type="email" placeholder="Email Address" class="border rounded px-4 py-2" required>
+              <select id="propertyType" class="border rounded px-4 py-2" required>
+                <option value="">Property Type</option>
+                <option value="apartment">Apartment</option>
+                <option value="independent">Independent House</option>
+                <option value="rowhouse">Row House</option>
+              </select>
+              <input id="builtYear" type="number" placeholder="Built Year (e.g., 2012)" class="border rounded px-4 py-2" required>
+            </div>
+            <input id="address" type="text" placeholder="Full Address" class="w-full border rounded px-4 py-2 mt-4" required>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+              <input id="homeValue" type="number" placeholder="Home Value (₹)" class="border rounded px-4 py-2" required>
+              <input id="city" type="text" placeholder="City" class="border rounded px-4 py-2" required>
+              <input id="pincode" type="text" placeholder="Pincode" class="border rounded px-4 py-2" required>
+            </div>
+            <div class="flex justify-end mt-6">
+              <button type="button" onclick="nextStep()" class="bg-indigo-600 text-white px-6 py-2 rounded-xl hover:bg-indigo-700">Next →</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Plan & Add-ons -->
+          <div class="step hidden" id="step2">
+            <p class="font-semibold mb-2">Choose a Plan (price per year)</p>
+            <select id="plan" class="w-full border rounded px-4 py-2 mb-4" onchange="recalc()" required>
+              <option value="">Select Plan</option>
+              <option value="basic">Basic — ₹7,000</option>
+              <option value="standard">Standard — ₹12,000</option>
+              <option value="premium">Premium — ₹20,000</option>
+            </select>
+
+            <p class="font-semibold mb-2">Add-ons (optional)</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label class="flex items-center gap-2">
+                <input type="checkbox" value="burglary" class="addon"> Burglary & Theft (+₹1,500)
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" value="flood" class="addon"> Flood Coverage (+₹2,000)
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" value="fire" class="addon"> Fire Protection (+₹1,000)
+              </label>
+              <label class="flex items-center gap-2">
+                <input type="checkbox" value="earthquake" class="addon"> Earthquake (+₹2,500)
+              </label>
+            </div>
+
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="text-sm text-gray-600">Base Price</label>
+                <input id="basePrice" class="w-full border rounded px-3 py-2" readonly>
+              </div>
+              <div>
+                <label class="text-sm text-gray-600">Add-ons Total</label>
+                <input id="addonsPrice" class="w-full border rounded px-3 py-2" readonly>
+              </div>
+              <div>
+                <label class="text-sm text-gray-600">Total Price</label>
+                <input id="totalPrice" class="w-full border rounded px-3 py-2 font-semibold" readonly>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center mt-6">
+              <button type="button" onclick="prevStep()" class="text-gray-700 hover:text-indigo-600">← Back</button>
+              <button type="button" onclick="nextStep()" class="bg-indigo-600 text-white px-6 py-2 rounded-xl hover:bg-indigo-700">Next →</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Payment -->
+          <div class="step hidden" id="step3">
+            <p class="mb-4 font-semibold text-gray-800">Payment</p>
+            <div class="bg-gray-100 p-4 rounded text-sm text-gray-700">
+              Use UPI / Card / Net Banking to complete payment.
+            </div>
+            <div class="flex justify-between items-center mt-6">
+              <button type="button" onclick="prevStep()" class="text-gray-700 hover:text-indigo-600">← Back</button>
+              <button type="button" onclick="submitForm()" class="bg-green-600 text-white px-6 py-2 rounded-xl hover:bg-green-700">Pay Now</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Success -->
+          <div class="step hidden text-center" id="step4">
+            <h3 class="text-2xl font-bold text-green-600 mb-2">🎉 Payment Successful!</h3>
+            <p class="text-gray-700">Your Home Insurance is registered.</p>
+            <button onclick="goToDashboard()" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 mt-4">Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentStep = 1;
+
+    const PLAN_PRICES = { basic: 7000, standard: 12000, premium: 20000 };
+    const ADDON_PRICES = { burglary: 1500, flood: 2000, fire: 1000, earthquake: 2500 };
+
+    function showStep(step) {
+      document.querySelectorAll('.step').forEach((el, idx) => {
+        el.classList.toggle('hidden', idx !== step - 1);
+      });
+    }
+    function nextStep() {
+      if (currentStep === 1) {
+        const req = ["fullName","email","propertyType","builtYear","address","homeValue","city","pincode"];
+        for (const id of req) {
+          const v = document.getElementById(id).value?.toString().trim();
+          if (!v) return alert("Please fill all details in Step 1.");
+        }
+      }
+      if (currentStep === 2) {
+        if (!document.getElementById("plan").value) return alert("Please select a plan.");
+      }
+      currentStep++;
+      showStep(currentStep);
+    }
+    function prevStep() { currentStep--; showStep(currentStep); }
+
+    function formatINR(n){ return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+
+    function recalc() {
+      const plan = document.getElementById("plan").value;
+      const base = PLAN_PRICES[plan] || 0;
+      let addonsTotal = 0;
+      document.querySelectorAll(".addon:checked").forEach(ch => { addonsTotal += ADDON_PRICES[ch.value] || 0; });
+      const total = base + addonsTotal;
+      document.getElementById("basePrice").value = plan ? formatINR(base) : "";
+      document.getElementById("addonsPrice").value = addonsTotal ? formatINR(addonsTotal) : formatINR(0);
+      document.getElementById("totalPrice").value = plan ? formatINR(total) : "";
+    }
+
+    function generatePolicyNumber() { return "HOM" + Date.now() + Math.floor(Math.random() * 1000); }
+
+    async function submitForm() {
+      const payload = {
+        fullName: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        propertyType: document.getElementById("propertyType").value,
+        builtYear: parseInt(document.getElementById("builtYear").value),
+        address: document.getElementById("address").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        pincode: document.getElementById("pincode").value.trim(),
+        homeValue: parseFloat(document.getElementById("homeValue").value),
+        plan: document.getElementById("plan").value,
+        addons: Array.from(document.querySelectorAll(".addon:checked")).map(i => i.value),
+        policyNumber: generatePolicyNumber()
+      };
+
+      try {
+        const res = await fetch("/api/home-insurance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          currentStep = 4; showStep(currentStep);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert(err.message || "Failed to save Home Insurance.");
+        }
+      } catch (e) {
+        console.error(e);
+        alert("Server error.");
+      }
+    }
+
+    function goToDashboard(){ window.location.href = "../policy.html"; }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("homeModal").classList.remove("hidden");
+      document.getElementById("homeModal").classList.add("flex");
+      showStep(currentStep);
+      // Recalculate when toggling add-ons
+      document.querySelectorAll(".addon").forEach(a => a.addEventListener("change", recalc));
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Insurance Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+  <!-- Header -->
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex justify-center mb-6">
+        <!-- Logo -->
+        <div class="flex items-center space-x-2">
+          <!-- Icon (Shield) -->
+          <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2"
+            viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 2l7 4v5c0 5.25-3.2 9.75-7 11-3.8-1.25-7-5.75-7-11V6l7-4z"></path>
+          </svg>
+
+          <!-- Brand Name -->
+          <span class="text-2xl font-bold text-indigo-700 tracking-wide">Smart<span
+              class="text-gray-700">Insurance</span></span>
+        </div>
+      </div>
+
+      <nav class="space-x-6 hidden md:block">
+        <a href="#features" class="hover:text-blue-600">Features</a>
+        <a href="#about" class="hover:text-blue-600">About</a>
+        <a href="#contact" class="hover:text-blue-600">Contact</a>
+        <a href="login.html" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-blue-50 py-20">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center">
+      <div class="md:w-1/2 space-y-6">
+        <h2 class="text-4xl font-bold text-blue-800 leading-tight">Manage Your Insurance Seamlessly</h2>
+        <p class="text-gray-700 text-lg">Smart Insurance Management System helps you keep your policies, claims, and
+          updates all in one secure place.</p>
+        <a id="getStartedBtn"
+          class="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg shadow hover:bg-blue-700 cursor-pointer">Get
+          Started</a>
+      </div>
+
+      <div class="md:w-1/2 mt-10 md:mt-0">
+        <img src="/images/index.avif" alt="Insurance Management" class="w-full h-auto rounded-lg shadow-md">
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-6 text-center">
+      <h3 class="text-3xl font-semibold text-gray-800 mb-12">Features</h3>
+      <div class="grid md:grid-cols-3 gap-10">
+        <div class="bg-gray-100 p-6 rounded-lg shadow">
+          <h4 class="text-xl font-bold mb-2">Policy Tracking</h4>
+          <p>View and manage all your insurance policies in one place.</p>
+        </div>
+        <div class="bg-gray-100 p-6 rounded-lg shadow">
+          <h4 class="text-xl font-bold mb-2">Claim Management</h4>
+          <p>Initiate and monitor your claim processes with ease and transparency.</p>
+        </div>
+        <div class="bg-gray-100 p-6 rounded-lg shadow">
+          <h4 class="text-xl font-bold mb-2">Notifications</h4>
+          <p>Get timely reminders for policy renewals and other updates.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-20 bg-blue-50">
+    <div class="max-w-6xl mx-auto px-6 text-center">
+      <h3 class="text-3xl font-semibold text-gray-800 mb-6">About Us</h3>
+      <p class="max-w-3xl mx-auto text-lg text-gray-700">We are a tech-driven company committed to transforming the
+        insurance experience by making it more accessible, transparent, and efficient. Inspired by PolacyBazar, our
+        system is tailored for Indian users looking for a smart and secure platform to manage all types of insurance.
+      </p>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-20 bg-white">
+    <div class="max-w-4xl mx-auto px-6">
+      <h3 class="text-3xl font-semibold text-gray-800 mb-6 text-center">Contact Us</h3>
+      <form class="grid grid-cols-1 gap-6">
+        <input type="text" placeholder="Your Name" class="p-4 border border-gray-300 rounded-lg">
+        <input type="email" placeholder="Your Email" class="p-4 border border-gray-300 rounded-lg">
+        <textarea placeholder="Your Message" class="p-4 border border-gray-300 rounded-lg h-32"></textarea>
+        <button type="submit" class="bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-100 text-center py-6">
+    <p>&copy; 2025 SmartInsurance. All rights reserved.</p>
+  </footer>
+
+  <!-- 🚀 Login State Script -->
+
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const getStartedBtn = document.getElementById("getStartedBtn");
+
+     
+
+      // On button click: go to dashboard or login
+      getStartedBtn.addEventListener("click", () => {
+
+        if (localStorage.getItem("loggedIn") === "true") {
+          window.location.href = "dashboard.html";
+        } else {
+          window.location.href = "login.html";
+        }
+      });
+    });
+  </script>
+
+  <script>
+  document.querySelector("form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const name = this.querySelector('input[placeholder="Your Name"]').value;
+    const email = this.querySelector('input[placeholder="Your Email"]').value;
+    const message = this.querySelector("textarea").value;
+
+    const response = await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, message }),
+    });
+
+    if (response.ok) {
+      alert("✅ Feedback sent successfully!");
+      this.reset();
+    } else {
+      alert("❌ Failed to send feedback. Try again.");
+    }
+  });
+</script>
+
+</body>
+
+</html>

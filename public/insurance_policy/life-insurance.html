@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Life Insurance Form</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+  
+
+    <div class="bg-white shadow-lg rounded-xl w-full max-w-2xl p-6 relative">
+  <!-- Close Button -->
+  <button onclick="goToDashboard()" 
+    class="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-xl font-bold">
+    ✕
+  </button>
+
+  <h2 class="text-2xl font-bold mb-4 text-center">Life Insurance Form</h2>
+  
+  <!-- Your existing steps go here... -->
+
+
+
+<!-- Step 1: Personal Info -->
+    <div class="step" id="step1">
+      <label class="block mb-2">Full Name</label>
+      <input id="fullName" class="border rounded p-2 w-full mb-4" placeholder="Enter full name">
+
+      <label class="block mb-2">Age</label>
+      <input type="number" id="age" class="border rounded p-2 w-full mb-4" placeholder="Enter age">
+
+      <label class="block mb-2">Email</label>
+      <input type="email" id="email" class="border rounded p-2 w-full mb-4" placeholder="Enter email">
+
+      <button onclick="nextStep(2)" class="bg-indigo-600 text-white px-4 py-2 rounded">Next</button>
+    </div>
+
+    <!-- Step 2: Plan Selection -->
+    <div class="step hidden" id="step2">
+      <label class="block mb-2">Select Plan</label>
+      <select id="plan" class="border rounded p-2 w-full mb-4" onchange="updatePrice()">
+        <option value="">-- Select --</option>
+        <option value="term">Term Plan - ₹5,000</option>
+        <option value="whole">Whole Life - ₹10,000</option>
+        <option value="ulip">ULIP - ₹15,000</option>
+      </select>
+
+      <label class="block mb-2">Price</label>
+      <input id="price" class="border rounded p-2 w-full mb-4" readonly>
+
+      <button onclick="prevStep(1)" class="bg-gray-500 text-white px-4 py-2 rounded">Back</button>
+      <button onclick="nextStep(3)" class="bg-indigo-600 text-white px-4 py-2 rounded ml-2">Next</button>
+    </div>
+
+    <!-- Step 3: Payment -->
+    <div class="step hidden" id="step3">
+      <p class="mb-4">Proceed with Payment to confirm your Life Insurance policy.</p>
+      <button onclick="prevStep(2)" class="bg-gray-500 text-white px-4 py-2 rounded">Back</button>
+      <button onclick="submitForm()" class="bg-green-600 text-white px-4 py-2 rounded ml-2">Pay & Confirm</button>
+    </div>
+
+    <!-- Step 4: Success -->
+    <div class="step hidden text-center" id="step4">
+      <h3 class="text-2xl font-bold text-green-600 mb-2">✅ Payment Successful!</h3>
+      <p class="text-gray-700">Your Life Insurance policy has been created.</p>
+      <button onclick="goToDashboard()" class="bg-indigo-600 text-white px-4 py-2 rounded mt-4">Close</button>
+    </div>
+  </div>
+
+
+
+
+
+</div>
+
+
+    
+  <script>
+    let currentStep = 1;
+    let policyNumber = "LIFE" + Math.floor(100000 + Math.random() * 900000);
+
+    const planPrices = {
+      term: 5000,
+      whole: 10000,
+      ulip: 15000
+    };
+
+    function showStep(step) {
+      document.querySelectorAll(".step").forEach(s => s.classList.add("hidden"));
+      document.getElementById("step" + step).classList.remove("hidden");
+      currentStep = step;
+    }
+
+    function nextStep(step) { showStep(step); }
+    function prevStep(step) { showStep(step); }
+
+    function updatePrice() {
+      const plan = document.getElementById("plan").value;
+      document.getElementById("price").value = plan ? "₹" + planPrices[plan] : "";
+    }
+
+    async function submitForm() {
+      const fullName = document.getElementById("fullName").value;
+      const age = document.getElementById("age").value;
+      const email = document.getElementById("email").value;
+      const plan = document.getElementById("plan").value;
+      const price = planPrices[plan];
+
+      if (!fullName || !age || !email || !plan || !price) {
+        alert("All fields are required.");
+        return;
+      }
+
+      const res = await fetch("/api/life-insurance", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fullName, age, email, plan, price, policyNumber })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        showStep(4);
+      } else {
+        alert("Error: " + data.message);
+      }
+    }
+
+    function goToDashboard() {
+      window.location.href = "../policy.html";
+    }
+  </script>
+</body>
+</html>

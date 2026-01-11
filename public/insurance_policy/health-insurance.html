@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Health Insurance</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+  <div id="buyModal" class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl relative max-h-screen overflow-y-auto transition-all duration-300">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-red-600 text-2xl font-bold">&times;</button>
+      <div class="p-8">
+        <h2 class="text-2xl font-bold text-indigo-700 mb-6">Health Insurance Enrollment</h2>
+        <form id="multiStepForm" class="space-y-8">
+          <!-- Step 1 -->
+          <div class="step" id="step1">
+            <input id="email" type="email" placeholder="Email Address" required class="w-full mb-6 border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div id="membersContainer"></div>
+            <button type="button" onclick="addFamilyMember()" class="mb-6 text-blue-600 hover:underline text-sm">+ Add More Family Member</button>
+            <div class="flex justify-end">
+              <button type="button" onclick="nextStep()" class="bg-indigo-600 text-white font-medium px-6 py-2 rounded-xl hover:bg-indigo-700 transition">Next →</button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step hidden" id="step2">
+            <p class="mb-3 font-semibold text-gray-800">Select an Insurance Plan</p>
+            <select id="planSelect" required class="w-full mb-6 border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">Choose Plan</option>
+              <option value="basic">Basic - ₹499/month</option>
+              <option value="standard">Standard - ₹699/month</option>
+              <option value="premium">Premium - ₹999/month</option>
+            </select>
+            <div class="flex justify-between items-center">
+              <button type="button" onclick="prevStep()" class="text-gray-700 hover:text-indigo-600 transition">← Back</button>
+              <button type="button" onclick="nextStep()" class="bg-indigo-600 text-white font-medium px-6 py-2 rounded-xl hover:bg-indigo-700 transition">Next →</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step hidden" id="step3">
+            <p class="mb-4 font-semibold text-gray-800">Review Your Details</p>
+            <ul class="mb-6 text-sm text-gray-600 list-disc list-inside space-y-1">
+              <li>Member names, ages, genders, relationships</li>
+              <li>Chosen Insurance Plan</li>
+            </ul>
+            <div class="flex justify-between items-center">
+              <button type="button" onclick="prevStep()" class="text-gray-700 hover:text-indigo-600 transition">← Back</button>
+              <button type="button" onclick="nextStep()" class="bg-indigo-600 text-white font-medium px-6 py-2 rounded-xl hover:bg-indigo-700 transition">Pay →</button>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step hidden" id="step4">
+            <p class="mb-4 font-semibold text-gray-800">Make Your Payment</p>
+            <div class="bg-gray-100 p-4 rounded-lg text-sm text-gray-700">Use UPI / Card / Net Banking to complete payment.</div>
+            <div class="flex justify-between items-center mt-6">
+              <button type="button" onclick="prevStep()" class="text-gray-700 hover:text-indigo-600 transition">← Back</button>
+              <button type="button" onclick="submitForm()" class="bg-green-600 text-white font-medium px-6 py-2 rounded-xl hover:bg-green-700 transition">Pay Now</button>
+            </div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step hidden text-center" id="step5">
+            <h3 class="text-2xl font-bold text-green-600 mb-2">🎉 Payment Successful!</h3>
+            <p class="text-gray-700">Your insurance has been successfully registered.</p>
+<a href="../dashboard.html"><button onclick="goToDashboard()" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 mt-4">Close</button></a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+
+function goToDashboard() {
+  window.location.href = "../policy.html";
+}
+
+    let currentStep = 1;
+    let memberCount = 0;
+
+    function showStep(step) {
+      document.querySelectorAll('.step').forEach((el, idx) => {
+        el.classList.toggle('hidden', idx !== step - 1);
+      });
+    }
+
+    function nextStep() {
+      if (currentStep === 1) {
+        const email = document.getElementById("email").value.trim();
+        if (!email) return alert("Email is required.");
+        const memberDivs = document.querySelectorAll("#membersContainer > div");
+        if (memberDivs.length === 0) return alert("Add at least one family member.");
+        for (const div of memberDivs) {
+          const inputs = div.querySelectorAll("input, select");
+          for (const input of inputs) {
+            if (!input.value.trim()) return alert("All member fields are required.");
+          }
+        }
+      }
+      if (currentStep === 2) {
+        if (!document.getElementById("planSelect").value) return alert("Select a plan.");
+      }
+      currentStep++;
+      showStep(currentStep);
+    }
+
+    function prevStep() {
+      currentStep--;
+      showStep(currentStep);
+    }
+
+    function closeModal() {
+      document.getElementById("buyModal").classList.add("hidden");
+      document.getElementById("buyModal").classList.remove("flex");
+      currentStep = 1;
+      showStep(currentStep);
+      window.location.href = "../policy.html";
+    }
+
+    function generatePolicyNumber() {
+      return "POL" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    async function submitForm() {
+      const email = document.getElementById("email").value.trim();
+      const memberDivs = document.querySelectorAll("#membersContainer > div");
+      const members = Array.from(memberDivs).map(div => {
+        const inputs = div.querySelectorAll("input, select");
+        return {
+          fullName: inputs[0].value,
+          age: parseInt(inputs[1].value),
+          gender: inputs[2].value,
+          relation: inputs[3].value,
+        };
+      });
+      const selectedPlan = document.getElementById("planSelect").value;
+      const policyNumber = generatePolicyNumber();
+
+      try {
+        const response = await fetch("/api/health-insurance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, members, plan: selectedPlan, policyNumber }),
+        });
+
+        if (response.ok) {
+          paymentSuccess();
+        } else {
+          alert("Failed to save insurance. Try again.");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Server error.");
+      }
+    }
+
+    function paymentSuccess() {
+      currentStep = 5;
+      showStep(currentStep);
+    }
+
+    function addFamilyMember() {
+      memberCount++;
+      const container = document.getElementById("membersContainer");
+      const memberDiv = document.createElement("div");
+      memberDiv.className = "mb-4 p-4 border border-gray-300 rounded-lg bg-gray-50";
+      memberDiv.innerHTML = `
+        <h4 class="font-semibold text-gray-700 mb-2">Member ${memberCount}</h4>
+        <input type="text" placeholder="Full Name" required class="w-full mb-3 border border-gray-300 rounded px-4 py-2" />
+        <input type="number" placeholder="Age" required class="w-full mb-3 border border-gray-300 rounded px-4 py-2" />
+        <select required class="w-full mb-3 border border-gray-300 rounded px-4 py-2">
+          <option value="">Select Gender</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+        <input type="text" placeholder="Relationship (Spouse / Child / Parent)" required class="w-full border border-gray-300 rounded px-4 py-2" />
+      `;
+      container.appendChild(memberDiv);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("buyModal").classList.add("flex");
+      showStep(currentStep);
+      addFamilyMember();
+    });
+
+
+
+  </script>
+</body>
+</html>
